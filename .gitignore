@@ -1,0 +1,7 @@
+projects/n32wb03x_EVAL/ble_central/central_rdts_c&s/MDK-ARM/Objects/*.crf
+projects/n32wb03x_EVAL/ble_central/central_rdts_c&s/MDK-ARM/Objects/*.d
+projects/n32wb03x_EVAL/ble_central/central_rdts_c&s/MDK-ARM/Objects/*.o
+projects/n32wb03x_EVAL/ble_central/central_rdts_c&s/MDK-ARM/Objects/*.axf
+projects/n32wb03x_EVAL/ble_central/central_rdts_c&s/MDK-ARM/Objects/*.htm
+projects/n32wb03x_EVAL/ble_central/central_rdts_c&s/MDK-ARM/Objects/*.lnp
+projects/n32wb03x_EVAL/ble_central/central_rdts_c&s/MDK-ARM/Objects/*.dep
