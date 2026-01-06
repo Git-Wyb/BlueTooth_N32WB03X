@@ -676,6 +676,11 @@
               <FileType>1</FileType>
               <FilePath>..\src\app_usart.c</FilePath>
             </File>
+            <File>
+              <FileName>KINGJIM_peripheral_manager.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src\KINGJIM_peripheral_manager.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

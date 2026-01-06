@@ -66,6 +66,7 @@
 #include "rdts_client_task.h" 
 #include "app_rdtss.h"  
 #include "rdtss_task.h"
+#include "KINGJIM_peripheral_manager.h"
 /** @addtogroup 
  * @{
  */
@@ -438,7 +439,28 @@ void usart_tx_data_blocking(uint8_t *p_data, uint16_t len)
  */
 uint8_t app_usart_tx_fifo_enter(const uint8_t *p_data, uint16_t len)
 {
-    uint32_t in_len, out_temp;
+    char  data_fifo_buf[5]="";
+
+    memcpy(data_fifo_buf,p_data,len);
+    NS_LOG_INFO("%s:%d %s\r\n",__FILE__, __LINE__,data_fifo_buf);
+    if (strcmp(data_fifo_buf, "OK") == 0)
+    {
+        if(HIBAKARI_peripheral_Read_VBATT_NotWork()==TRUE);
+        else if(HIBAKARI_peripheral_Single_or_Multi_MODE() == 1)        
+        HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_LED_START);
+    }
+    else if ((strcmp(data_fifo_buf, "M_check") == 0) &&(fw_mode))  //slave
+    {
+        NS_LOG_INFO("slave send 'S_check'\r\n");
+        rdtss_send_notify("S_check", 7);			
+    }
+    else if ((strcmp(data_fifo_buf, "S_check") == 0) &&(fw_mode==0))  //master
+    {
+        Flag_connected_check=1;
+    }
+
+    return len;
+  /*  uint32_t in_len, out_temp;
     //store data in fifo
     NS_LOG_DEBUG("%d,%d,%d\r\n",len,usart_tx_fifo_in,usart_tx_fifo_out);
     out_temp = usart_tx_fifo_out;
@@ -480,7 +502,7 @@ uint8_t app_usart_tx_fifo_enter(const uint8_t *p_data, uint16_t len)
     //  ble treaming cut timer, active usart send after it.
     ke_timer_set(APP_UART_TX_EVT, TASK_APP, 50);
 
-    return len;
+    return len;*/
 }
 
 /**

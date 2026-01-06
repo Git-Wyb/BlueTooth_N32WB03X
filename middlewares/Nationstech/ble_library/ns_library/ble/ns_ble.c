@@ -89,7 +89,7 @@ struct ns_ble_add_prf_evn_t  add_prf_evn;
 struct ns_ble_prf_evn_t      ble_prf_evn;
 
 /// Application Environment Structure
-struct app_env_tag      app_env;
+struct app_env_tag      app_env,app_env_flash;
 struct ns_gap_params_t  gap_env;
 struct ns_adv_params_t  adv_env;
 struct ns_scan_params_t scan_env;

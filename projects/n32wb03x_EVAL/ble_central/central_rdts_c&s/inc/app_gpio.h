@@ -62,6 +62,12 @@ extern "C" {
 
 #include "n32wb03x.h"
     
+typedef enum
+{
+    OUTPUT = 0,
+    INPUT  = !OUTPUT
+} GPIO_modeState;
+    
 #define LED1_PORT GPIOB
 #define LED1_PIN  GPIO_PIN_0
 #define LED2_PORT GPIOA
@@ -74,15 +80,45 @@ extern "C" {
 #define KEY2_INPUT_PORT_SOURCE GPIOB_PORT_SOURCE
 #define KEY2_INPUT_PIN_SOURCE  GPIO_PIN_SOURCE2
 #define KEY2_INPUT_IRQn        EXTI2_3_IRQn
+    
+#define KEY2_INPUT_PIN         GPIO_PIN_2
+#define KEY2_INPUT_EXTI_LINE   EXTI_LINE2
+#define KEY2_INPUT_PORT_SOURCE GPIOB_PORT_SOURCE
+#define KEY2_INPUT_PIN_SOURCE  GPIO_PIN_SOURCE2
+#define KEY2_INPUT_IRQn        EXTI2_3_IRQn
+	
+#define KEY1_INPUT_PIN         GPIO_PIN_1
+#define KEY1_INPUT_EXTI_LINE   EXTI_LINE1
+#define KEY1_INPUT_PORT_SOURCE GPIOB_PORT_SOURCE
+#define KEY1_INPUT_PIN_SOURCE  GPIO_PIN_SOURCE1
+#define KEY1_INPUT_IRQn        EXTI0_1_IRQn
 
+#define KEY4_INPUT_PIN         GPIO_PIN_4
+#define KEY4_INPUT_EXTI_LINE   EXTI_LINE4
+#define KEY4_INPUT_PORT_SOURCE GPIOB_PORT_SOURCE
+#define KEY4_INPUT_PIN_SOURCE  GPIO_PIN_SOURCE4
+#define KEY4_INPUT_IRQn        EXTI4_12_IRQn
 
+#define KEY7_INPUT_PIN         GPIO_PIN_7
+#define KEY7_INPUT_EXTI_LINE   EXTI_LINE7
+#define KEY7_INPUT_PORT_SOURCE GPIOB_PORT_SOURCE
+#define KEY7_INPUT_PIN_SOURCE  GPIO_PIN_SOURCE7
+#define KEY7_INPUT_IRQn        EXTI4_12_IRQn
+
+void GPIOx_Init(GPIO_Module* GPIOx, uint16_t Pin, uint8_t Mode);
 void LedInit(GPIO_Module* GPIOx, uint16_t Pin);
+void GPIOx_Init_input(GPIO_Module* GPIOx, uint16_t Pin, uint32_t Mode);
 void LedOn(GPIO_Module* GPIOx, uint16_t Pin);
 void LedOff(GPIO_Module* GPIOx, uint16_t Pin);
 void LedBlink(GPIO_Module* GPIOx, uint16_t Pin);
+void GPIOx_Write(GPIO_Module* GPIOx, uint16_t Pin, uint8_t Level);
 
 void app_key_configuration(void);
+void app_key_configuration_TAL50(void);
 void app_key_reinit_after_sleep(void);
+void PwmInit (void);
+void PwmOff (void);
+uint32_t ADCInit (void);
 
 #ifdef __cplusplus
 }

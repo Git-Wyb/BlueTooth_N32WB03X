@@ -61,7 +61,10 @@ extern "C" {
 #endif
 
 #include "ns_ble.h"
-#include "ns_ble_task.h"   
+#include "ns_ble_task.h" 
+
+#define FLASH_HP_ADDRESS       0x103FF00
+#define BUFFER_SIZE            0x100    
     
 /// User Task messages
 enum user_msg_id
@@ -70,8 +73,19 @@ enum user_msg_id
     APP_UART_TX_EVT,
     APP_SWITCH_MODE,
     APP_SWITCH_CMD,
-  
+    KINGJIM_TIMER_ID_BLE_DISCONNECTED_LED,
+    KINGJIM_TIMER_ID_HUMAN_SENSOR_DETECT,
+    KINGJIM_TIMER_ID_LED,
+    KINGJIM_TIMER_ID_TURN,    
+    KINGJIM_TIMER_ID_BLE_NO_PAIRING_LED,
+    KINGJIM_TIMER_ID_ADC,
+    KINGJIM_TIMER_ID_VBATT_LED,
+    KINGJIM_TIMER_ID_CON_CHECK,
+    KINGJIM_TIMER_ID_CLEAR_RESET,
+    KINGJIM_TIMER_ID_LED_SENSOR,
 };
+
+extern uint8_t fw_mode ;
 
 /* ble application initialization */
 void app_ble_master_init(void);

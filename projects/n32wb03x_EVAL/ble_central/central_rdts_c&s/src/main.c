@@ -68,7 +68,7 @@
 #include "app_usart.h"
 #include "app_gpio.h"
 #include "app_ble.h"
-
+#include "KINGJIM_peripheral_manager.h"
 
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
@@ -86,6 +86,7 @@
  * @return 
  * @note   Note
  */
+
 int main(void)
 {
     //for hold the SWD before sleep
@@ -93,28 +94,89 @@ int main(void)
     
     NS_LOG_INIT();
     NS_LOG_INFO(DEMO_STRING);
-    app_ble_master_init();
-    // periph init 
-    app_key_configuration();
-    LedInit(LED1_PORT,LED1_PIN);  // power led
-    LedInit(LED2_PORT,LED2_PIN);  //connection state
-    LedOn(LED1_PORT,LED1_PIN);  
-    
-    app_usart_dma_enable(ENABLE);
-    //init text
-    usart_tx_dma_send((uint8_t*)DEMO_STRING, sizeof(DEMO_STRING)); 
+    NS_LOG_INFO("\r\n***** AOYAGI Ver0.02.0 ******\r\n");
+    NS_LOG_INFO("\r\n** Ble_library: N32WB03x_SDK_V2.0.0**\r\n");	
+    if (RCC_GetFlagStatus(RCC_CTRLSTS_FLAG_PORRSTF) != RESET)
+    {
+        NS_LOG_INFO("\r\n***** Reset by power on reset ******\r\n");
+        Flag_POWER_ON=TRUE;
+    } 
+    else if (RCC_GetFlagStatus(RCC_CTRLSTS_FLAG_SFTRSTF) != RESET) 
+    {
+        NS_LOG_INFO("\r\n***** Reset by soft reset **********\r\n");
+    } 
+    else if (RCC_GetFlagStatus(RCC_CTRLSTS_FLAG_IWDGRSTF) != RESET) 
+    {
+        NS_LOG_INFO("\r\n***** Reset by WDT *****************\r\n");
+    }
+    	/* Clear reset flags */
+    RCC_ClrFlag();
 
-    delay_n_10us(500);
+    /* Enable write access to IWDG_PR and IWDG_RLR registers */
+    IWDG_WriteConfig(IWDG_WRITE_ENABLE);
+
+    /* IWDG counter clock: LSI/128 */
+    IWDG_SetPrescalerDiv(IWDG_PRESCALER_DIV128);
+
+    /* Set counter reload value to obtain 4*1625ms==6.5s IWDG TimeOut.*/
+    IWDG_CntReload(1625);
+    
+    /* Reload IWDG counter */
+    IWDG_ReloadKey();
+
+    /* Enable IWDG (the LSI oscillator will be enabled by hardware) */
+    IWDG_Enable();
+    
+    app_ble_master_init();
+    
+    HIBAKARI_peripheral_Mng_Init();
+	if(Single_or_Multi_MODE==0)
+    {
+        NS_LOG_INFO("%s:%d Single mode\r\n",__FILE__, __LINE__); 
+    }
+    else 
+    {   
+        if(fw_mode == 0)
+        {
+            // Restart scan
+            ns_ble_start_scan();
+            NS_LOG_INFO("%s:%d master mode\r\n",__FILE__, __LINE__);
+        }
+        else if(fw_mode == 1)
+        {
+            // Restart Advertising
+            ns_ble_adv_start();
+            NS_LOG_INFO("%s:%d slave mode\r\n",__FILE__, __LINE__);
+        }
+    }		
+    
+    ns_sleep_lock_release();
+    // periph init 
+    //app_key_configuration();
+    //LedInit(LED1_PORT,LED1_PIN);  // power led
+    //LedInit(LED2_PORT,LED2_PIN);  //connection state
+    //LedOn(LED1_PORT,LED1_PIN);  
+    
+    //app_usart_dma_enable(ENABLE);
+    //init text
+    //usart_tx_dma_send((uint8_t*)DEMO_STRING, sizeof(DEMO_STRING)); 
+
+    //delay_n_10us(500);
     //disable usart for enter sleep
-    app_usart_dma_enable(DISABLE);
+    //app_usart_dma_enable(DISABLE);
     
 
     while (1)
     {
+         /* Reload IWDG counter */
+        IWDG_ReloadKey();
         /*schedule all pending events*/
         rwip_schedule();
-        ns_sleep();
-
+        if(Flage_SLEEP==0)
+        {
+            //HP_LOG_INFO("%s:%d sleep\r\n",__FILE__, __LINE__);
+            ns_sleep();
+        }
     }
 }
 

@@ -64,6 +64,7 @@
 #include "app_user_config.h"
 #include "app_rdtss.h"
 #include "ke_timer.h"
+#include "KINGJIM_peripheral_manager.h"
 /** @addtogroup 
  * @{
  */
@@ -87,7 +88,7 @@ void app_ble_disconnected(void);
  */
 void app_user_msg_handler(ke_msg_id_t const msgid, void const *p_param)
 {
-    
+   
     switch (msgid)
     {
     	case APP_UART_TX_EVT:
@@ -111,13 +112,14 @@ void app_user_msg_handler(ke_msg_id_t const msgid, void const *p_param)
                 }                
             }
             //switch mode
-            if(fw_mode)
-                fw_mode = 0;
-            else fw_mode = 1;
+            //if(fw_mode)
+                //fw_mode = 0;
+            //else fw_mode = 1;
+            fw_mode = 0;
             ke_timer_set(APP_SWITCH_MODE, TASK_APP, 50);
     		break;
        case APP_SWITCH_MODE:
-           LedOn(LED1_PORT, LED1_PIN);           
+           //LedOn(LED1_PORT, LED1_PIN);           
            NS_LOG_DEBUG("APP_SWITCH_MODE\r\n");
            if(fw_mode == 0)
             {
@@ -131,6 +133,38 @@ void app_user_msg_handler(ke_msg_id_t const msgid, void const *p_param)
                 ns_ble_adv_start();
             }
            break;
+            
+            case KINGJIM_TIMER_ID_BLE_DISCONNECTED_LED:
+						HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_BLE_DISCONNECTED_LED_PROC);
+					 break;
+				case KINGJIM_TIMER_ID_HUMAN_SENSOR_DETECT:
+					HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_HUMAN_PROC);
+					break;
+				case KINGJIM_TIMER_ID_LED:
+					HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_LED_PROC);
+					break;
+				case KINGJIM_TIMER_ID_TURN:
+					HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_LED_TURN);
+					break;                    
+				case KINGJIM_TIMER_ID_BLE_NO_PAIRING_LED:
+						HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_BLE_NO_PAIRING_LED_PROC);
+					 break;
+				case KINGJIM_TIMER_ID_ADC:
+					HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_ADC_CONTROL);
+					break;
+				case KINGJIM_TIMER_ID_VBATT_LED:
+					HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_VBATT_MONITOR_PROC);
+					break;
+				case KINGJIM_TIMER_ID_CON_CHECK:
+					HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_CON_CHECK_PROC);
+					break;
+				case KINGJIM_TIMER_ID_CLEAR_RESET:
+					HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_CLEAR_RESET);
+					break;
+				case KINGJIM_TIMER_ID_LED_SENSOR:
+					HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_LED_SENSOR);
+					break; 
+                
     	default:
     		break;
     }
@@ -150,6 +184,8 @@ void app_ble_msg_handler(struct ble_msg_t const *p_ble_msg)
     {
         case APP_BLE_OS_READY:
             NS_LOG_INFO("APP_BLE_OS_READY\r\n");
+            HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_BLE_NO_PAIRING_LED_START);
+            HIBAKARI_peripheral_Mng_Event_Machine(HIBAKARI_PERI_VBATT_MONITOR_INIT);
             break;
         case APP_BLE_GAP_CONNECTED:
             NS_LOG_INFO("Connected\r\n");
@@ -157,6 +193,7 @@ void app_ble_msg_handler(struct ble_msg_t const *p_ble_msg)
             {
                 //master
                 app_rdtsc_enable_prf(app_env.conidx); 
+                HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_CON_CHECK_INIT);
             }        
             else if(fw_mode == 1)
             {
@@ -165,6 +202,7 @@ void app_ble_msg_handler(struct ble_msg_t const *p_ble_msg)
             app_ble_connected();
             break;
         case APP_BLE_GAP_DISCONNECTED:
+            NS_LOG_INFO("DISConnected\r\n");
             if(fw_mode == 0)
             {
                 // Restart scan
@@ -219,7 +257,38 @@ void app_ble_scan_state_handler(enum scan_state_t state)
             NS_LOG_INFO("Scaning.\r\n");
             break;
         case SCAN_STATE_FOUND:
-            NS_LOG_INFO("Found target.\r\n");
+            NS_LOG_INFO("%s:%d Found target:%02x%02x%02x%02x%02x%02x, type:%d \r\n",__FILE__, __LINE__,
+																			app_env.target_addr.addr[0],
+																			app_env.target_addr.addr[1],
+																			app_env.target_addr.addr[2],
+																			app_env.target_addr.addr[3],
+																			app_env.target_addr.addr[4],
+																			app_env.target_addr.addr[5],			
+																			app_env.target_addr_type);
+					if(((app_env_flash.target_addr.addr[0]==0)&&(app_env_flash.target_addr.addr[1]==0)&&(app_env_flash.target_addr.addr[2]==0)&&
+						(app_env_flash.target_addr.addr[3]==0)&&(app_env_flash.target_addr.addr[4]==0)&&(app_env_flash.target_addr.addr[5]==0))||
+						((app_env_flash.target_addr.addr[0]==0xff)&&(app_env_flash.target_addr.addr[1]==0xff)&&(app_env_flash.target_addr.addr[2]==0xff)&&
+						(app_env_flash.target_addr.addr[3]==0xff)&&(app_env_flash.target_addr.addr[4]==0xff)&&(app_env_flash.target_addr.addr[5]==0xff)))
+						{
+							uint8_t m_buffer[BUFFER_SIZE];
+							uint8_t buffer[BUFFER_SIZE];
+							uint8_t i;
+							for(i=0;i<6;i++)
+								m_buffer[i]=app_env.target_addr.addr[i];
+							m_buffer[i]=app_env.target_addr_type;
+							m_buffer[i+1]=1;
+							//Initialize Qflash.
+							Qflash_Init();
+							//Erase one Flash Sector
+							Qflash_Erase_Sector(FLASH_HP_ADDRESS);
+							//Write buffer data to flash.
+							Qflash_Write(FLASH_HP_ADDRESS, m_buffer, BUFFER_SIZE); 
+							//Read test flash sector into buffer ram
+							Qflash_Read(FLASH_HP_ADDRESS, buffer, BUFFER_SIZE);
+							if(memcmp(buffer,m_buffer,BUFFER_SIZE) == 0){
+									NS_LOG_INFO("%s:%d flash Write OK\r\n",__FILE__, __LINE__);
+							}
+						}
             break;
         case SCAN_STATE_CONN_TIMEOUT:
             NS_LOG_INFO("Connect timeout.\r\n");
@@ -272,7 +341,13 @@ void app_ble_gap_params_init(void)
     else{
         memcpy(dev_info.mac_addr.addr, "\x01\x02\x03\x04\x05\x06" , BD_ADDR_LEN);
     }
-    
+    NS_LOG_INFO("%s:%d MAC addr:%02x%02x%02x%02x%02x%02x\r\n",__FILE__, __LINE__,
+															dev_info.mac_addr.addr[0],
+															dev_info.mac_addr.addr[1],
+															dev_info.mac_addr.addr[2],
+															dev_info.mac_addr.addr[3],
+															dev_info.mac_addr.addr[4],
+															dev_info.mac_addr.addr[5]);
 
     /* init params*/
     dev_info.mac_addr_type = GAPM_STATIC_ADDR;
@@ -422,7 +497,30 @@ void app_ble_master_init(void)
     app_ble_adv_init();
     app_ble_scan_init();
     app_ble_prf_init();
-
+    
+    //Initialize Qflash.
+		uint8_t buffer[BUFFER_SIZE];
+		Qflash_Init();
+		Qflash_Read(FLASH_HP_ADDRESS, buffer, BUFFER_SIZE);
+		if(buffer[7]==1)
+		{
+			fw_mode=0; //master
+			
+				uint8_t i;
+				for(i=0;i<6;i++)
+					app_env_flash.target_addr.addr[i]= buffer[i];
+				app_env_flash.target_addr_type= buffer[6];		
+		}
+        NS_LOG_INFO("%s:%d Flash MAC:%02x%02x%02x%02x%02x%02x, type:%d,mode:%d \r\n",__FILE__, __LINE__,
+                                                            app_env_flash.target_addr.addr[0],
+                                                            app_env_flash.target_addr.addr[1],
+                                                            app_env_flash.target_addr.addr[2],
+                                                            app_env_flash.target_addr.addr[3],
+                                                            app_env_flash.target_addr.addr[4],
+                                                            app_env_flash.target_addr.addr[5],			
+                                                            app_env_flash.target_addr_type,
+                                                            fw_mode);
+/*
     if(fw_mode == 0)
     {
         // Restart scan
@@ -432,7 +530,7 @@ void app_ble_master_init(void)
     {
         // Restart Advertising
         ns_ble_adv_start();
-    }
+    }*/
 }
 
 /**
@@ -444,8 +542,9 @@ void app_ble_master_init(void)
 void app_ble_connected(void)
 {
     //enable usart receive
-    app_usart_dma_enable(ENABLE);
-    LedOn(LED2_PORT,LED2_PIN);  
+    //app_usart_dma_enable(ENABLE);
+    //LedOn(LED2_PORT,LED2_PIN); 
+    HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_BLE_CONNECTION_LED_PROC);
 }
 
 /**
@@ -457,8 +556,9 @@ void app_ble_connected(void)
 void app_ble_disconnected(void)
 {
     //disable usart receive
-    app_usart_dma_enable(DISABLE);
-    LedOff(LED2_PORT,LED2_PIN);
+    //app_usart_dma_enable(DISABLE);
+    //LedOff(LED2_PORT,LED2_PIN);
+    HIBAKARI_peripheral_Mng_Event_Machine(EVT_HIBA_PERI_BLE_NO_PAIRING_LED_START);
 }
 
 

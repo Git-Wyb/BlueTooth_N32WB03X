@@ -484,7 +484,7 @@ enum ble_phy_val
 
 /* Public variables ---------------------------------------------------------*/
 /// Application environment
-extern struct app_env_tag           app_env;
+extern struct app_env_tag           app_env,app_env_flash;
 extern struct ns_gap_params_t       gap_env;
 extern struct ns_adv_params_t       adv_env;
 extern struct ns_scan_params_t      scan_env;
