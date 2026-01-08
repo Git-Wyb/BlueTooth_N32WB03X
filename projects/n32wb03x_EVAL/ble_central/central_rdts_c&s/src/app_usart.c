@@ -433,12 +433,34 @@ void usart_tx_data_blocking(uint8_t *p_data, uint16_t len)
     }
 }
 
+void led_time_off(void)
+{
+    led_switch(2,0);
+}
+
 /**
  * @brief  usart tx fifo enter and active dma send out
  */
 uint8_t app_usart_tx_fifo_enter(const uint8_t *p_data, uint16_t len)
 {
-    uint32_t in_len, out_temp;
+    char  data_fifo_buf[5]="";
+
+    memcpy(data_fifo_buf,p_data,len);
+    NS_LOG_INFO("%s:%d %s\r\n",__FILE__, __LINE__,data_fifo_buf);
+    if ((strcmp(data_fifo_buf, "M_check") == 0) &&(fw_mode))  //slave
+    {
+        NS_LOG_INFO("\r\nM_check OK,LED2 ON");
+        rdtss_send_notify("S_check", 7);
+        led_switch(2,1);
+        ns_timer_create(1000,led_time_off);
+    }
+    if ((strcmp(data_fifo_buf, "S_check") == 0) &&(fw_mode==0))  //master
+    {
+        NS_LOG_INFO("\r\nS_check OK,LED2 ON");
+        led_switch(2,1);
+        ns_timer_create(1000,led_time_off);
+    }
+    /*uint32_t in_len, out_temp;
     //store data in fifo
     NS_LOG_DEBUG("%d,%d,%d\r\n",len,usart_tx_fifo_in,usart_tx_fifo_out);
     out_temp = usart_tx_fifo_out;
@@ -479,7 +501,7 @@ uint8_t app_usart_tx_fifo_enter(const uint8_t *p_data, uint16_t len)
     
     //  ble treaming cut timer, active usart send after it.
     ke_timer_set(APP_UART_TX_EVT, TASK_APP, 50);
-
+    */
     return len;
 }
 

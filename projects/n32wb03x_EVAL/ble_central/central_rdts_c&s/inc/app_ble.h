@@ -70,7 +70,8 @@ enum user_msg_id
     APP_UART_TX_EVT,
     APP_SWITCH_MODE,
     APP_SWITCH_CMD,
-  
+    APP_CONNECT_CHECK,
+    APP_CONNET_ACK,
 };
 
 /* ble application initialization */
@@ -78,6 +79,8 @@ void app_ble_master_init(void);
 
 void app_ble_slave_init(void);
 
+void led_switch(uint8_t led,uint8_t sw);
+    
 #ifdef __cplusplus
 }
 #endif

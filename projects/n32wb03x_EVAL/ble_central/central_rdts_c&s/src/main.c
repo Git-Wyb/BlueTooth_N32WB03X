@@ -73,7 +73,7 @@
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
 #define DEMO_STRING  "\r\nRaw Data Transfer Server and Client(128bit UUID) demo\r\n"
-
+#define test_string  "\r\ntest mode: Master\r\n"
 /* Private constants ---------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 /* Private function prototypes -----------------------------------------------*/
@@ -90,24 +90,23 @@ int main(void)
 {
     //for hold the SWD before sleep
     delay_n_10us(200*1000); //2s
-    
+
     NS_LOG_INIT();
-    NS_LOG_INFO(DEMO_STRING);
+    NS_LOG_INFO(DEMO_STRING); //PB1 uart_tx
     app_ble_master_init();
     // periph init 
     app_key_configuration();
-    LedInit(LED1_PORT,LED1_PIN);  // power led
-    LedInit(LED2_PORT,LED2_PIN);  //connection state
-    LedOn(LED1_PORT,LED1_PIN);  
+    LedInit(LED1_PORT,LED1_PIN);  // connection state
+    LedInit(LED2_PORT,LED2_PIN);  // rx data
+    //LedOn(LED1_PORT,LED1_PIN);  
     
     app_usart_dma_enable(ENABLE);
     //init text
-    usart_tx_dma_send((uint8_t*)DEMO_STRING, sizeof(DEMO_STRING)); 
-
+    //usart_tx_dma_send((uint8_t*)DEMO_STRING, sizeof(DEMO_STRING)); 
+    usart_tx_dma_send((uint8_t*)test_string, sizeof(test_string)); //usb type_c tx
     delay_n_10us(500);
     //disable usart for enter sleep
     app_usart_dma_enable(DISABLE);
-    
 
     while (1)
     {

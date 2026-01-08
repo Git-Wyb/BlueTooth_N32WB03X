@@ -78,7 +78,7 @@ uint8_t fw_mode = 0;  // 0: master  1: slave
 /* Private functions ---------------------------------------------------------*/
 void app_ble_connected(void);
 void app_ble_disconnected(void);
-
+uint8_t app_ble_con = 0;
 /**
  * @brief  user message handler
  * @param  
@@ -117,7 +117,7 @@ void app_user_msg_handler(ke_msg_id_t const msgid, void const *p_param)
             ke_timer_set(APP_SWITCH_MODE, TASK_APP, 50);
     		break;
        case APP_SWITCH_MODE:
-           LedOn(LED1_PORT, LED1_PIN);           
+           //LedOn(LED1_PORT, LED1_PIN);           
            NS_LOG_DEBUG("APP_SWITCH_MODE\r\n");
            if(fw_mode == 0)
             {
@@ -131,6 +131,18 @@ void app_user_msg_handler(ke_msg_id_t const msgid, void const *p_param)
                 ns_ble_adv_start();
             }
            break;
+            
+       case APP_CONNECT_CHECK:
+            if(app_ble_con)
+            {
+                //user_send_ble_data("M_check", 7);
+                //ke_timer_set(APP_CONNECT_CHECK, TASK_APP, 1000);
+            }
+            break;
+       
+       case APP_CONNET_ACK:
+            break;
+       
     	default:
     		break;
     }
@@ -157,6 +169,7 @@ void app_ble_msg_handler(struct ble_msg_t const *p_ble_msg)
             {
                 //master
                 app_rdtsc_enable_prf(app_env.conidx); 
+                ke_timer_set(APP_CONNECT_CHECK, TASK_APP, 100);
             }        
             else if(fw_mode == 1)
             {
@@ -444,8 +457,10 @@ void app_ble_master_init(void)
 void app_ble_connected(void)
 {
     //enable usart receive
-    app_usart_dma_enable(ENABLE);
-    LedOn(LED2_PORT,LED2_PIN);  
+    //app_usart_dma_enable(ENABLE);
+    //LedOn(LED2_PORT,LED2_PIN);
+    app_ble_con = 1;    
+    led_switch(1,1);    
 }
 
 /**
@@ -457,11 +472,27 @@ void app_ble_connected(void)
 void app_ble_disconnected(void)
 {
     //disable usart receive
-    app_usart_dma_enable(DISABLE);
-    LedOff(LED2_PORT,LED2_PIN);
+    //app_usart_dma_enable(DISABLE);
+    //LedOff(LED2_PORT,LED2_PIN);
+    app_ble_con = 0;
+    led_switch(1,0);
+    led_switch(2,0);
 }
 
 
+void led_switch(uint8_t led,uint8_t sw)
+{
+    if(sw)
+    {
+        if(led == 1) LedOn(LED1_PORT,LED1_PIN);
+        else if(led == 2) LedOn(LED2_PORT,LED2_PIN);
+    }
+    else
+    {
+        if(led == 1) LedOff(LED1_PORT,LED1_PIN);
+        else if(led == 2) LedOff(LED2_PORT,LED2_PIN);
+    }
+}
 
 
 

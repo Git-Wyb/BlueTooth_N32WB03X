@@ -205,7 +205,7 @@ void app_key_press_timeout_handler(void)
     }
 
 }
-
+extern uint8_t fw_mode;
 /**
  * @brief  External lines 1 and 2 interrupt.
  */
@@ -214,7 +214,15 @@ void EXTI2_3_IRQHandler(void)
 
     if ( EXTI_GetITStatus(KEY2_INPUT_EXTI_LINE)!= RESET)
     {
-        
+        if(fw_mode == 0) //Master
+        {
+            user_send_ble_data("M_check", 7);
+        }
+        else //Slave
+        {
+            rdtss_send_notify("S_check", 7);
+        }
+       /* 
         if(key2_irq_actived == 0)
         {
             delay_n_10us(5);
@@ -225,7 +233,7 @@ void EXTI2_3_IRQHandler(void)
         {
             //if timer started, update flag
             key2_irq_actived = 2;
-        }
+        }*/
         EXTI_ClrITPendBit(KEY2_INPUT_EXTI_LINE);
     }
 }
